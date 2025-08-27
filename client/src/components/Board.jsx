@@ -1,0 +1,224 @@
+import { useState } from 'react'
+import { DndContext, closestCorners } from '@dnd-kit/core'
+import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
+import List from './List'
+import AddListButton from './AddListButton'
+import TaskModal from './TaskModal'
+
+const Board = ({ board, onUpdateBoard, onGoBack }) => {
+  const [showTaskModal, setShowTaskModal] = useState(false)
+  const [selectedTask, setSelectedTask] = useState(null)
+  const [editingList, setEditingList] = useState(null)
+
+  const addList = (name) => {
+    const newList = {
+      id: Date.now().toString(),
+      name,
+      tasks: []
+    }
+    const updatedBoard = {
+      ...board,
+      lists: [...board.lists, newList]
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const updateList = (listId, updatedList) => {
+    const updatedLists = board.lists.map(list =>
+      list.id === listId ? updatedList : list
+    )
+    const updatedBoard = {
+      ...board,
+      lists: updatedLists
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const deleteList = (listId) => {
+    const updatedLists = board.lists.filter(list => list.id !== listId)
+    const updatedBoard = {
+      ...board,
+      lists: updatedLists
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const addTask = (listId, task) => {
+    const updatedLists = board.lists.map(list =>
+      list.id === listId
+        ? { ...list, tasks: [...list.tasks, task] }
+        : list
+    )
+    const updatedBoard = {
+      ...board,
+      lists: updatedLists
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const updateTask = (listId, taskId, updatedTask) => {
+    const updatedLists = board.lists.map(list =>
+      list.id === listId
+        ? {
+            ...list,
+            tasks: list.tasks.map(task =>
+              task.id === taskId ? updatedTask : task
+            )
+          }
+        : list
+    )
+    const updatedBoard = {
+      ...board,
+      lists: updatedLists
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const deleteTask = (listId, taskId) => {
+    const updatedLists = board.lists.map(list =>
+      list.id === listId
+        ? { ...list, tasks: list.tasks.filter(task => task.id !== taskId) }
+        : list
+    )
+    const updatedBoard = {
+      ...board,
+      lists: updatedLists
+    }
+    onUpdateBoard(board.id, updatedBoard)
+  }
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+
+    if (!over) return
+
+    const activeId = active.id
+    const overId = over.id
+
+    if (activeId === overId) return
+
+    // Find the source and destination lists
+    let sourceListId = null
+    let destinationListId = null
+    let sourceTask = null
+
+    // Find source list and task
+    for (const list of board.lists) {
+      const task = list.tasks.find(t => t.id === activeId)
+      if (task) {
+        sourceListId = list.id
+        sourceTask = task
+        break
+      }
+    }
+
+    // Find destination list
+    for (const list of board.lists) {
+      if (list.id === overId) {
+        destinationListId = list.id
+        break
+      }
+      const task = list.tasks.find(t => t.id === overId)
+      if (task) {
+        destinationListId = list.id
+        break
+      }
+    }
+
+    if (sourceListId && destinationListId && sourceTask) {
+      // Remove task from source list
+      const updatedLists = board.lists.map(list =>
+        list.id === sourceListId
+          ? { ...list, tasks: list.tasks.filter(task => task.id !== activeId) }
+          : list
+      )
+
+      // Add task to destination list
+      const finalLists = updatedLists.map(list =>
+        list.id === destinationListId
+          ? { ...list, tasks: [...list.tasks, sourceTask] }
+          : list
+      )
+
+      const updatedBoard = {
+        ...board,
+        lists: finalLists
+      }
+      onUpdateBoard(board.id, updatedBoard)
+    }
+  }
+
+  const openTaskModal = (task, listId) => {
+    setSelectedTask({ ...task, listId })
+    setShowTaskModal(true)
+  }
+
+  const closeTaskModal = () => {
+    setShowTaskModal(false)
+    setSelectedTask(null)
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-200">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={onGoBack}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <h1 className="text-2xl font-bold text-gray-900">{board.name}</h1>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Board Content */}
+      <div className="container mx-auto px-4 py-6">
+        <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
+          <div className="flex space-x-4 overflow-x-auto pb-4">
+            {board.lists.map(list => (
+              <List
+                key={list.id}
+                list={list}
+                onUpdateList={updateList}
+                onDeleteList={deleteList}
+                onAddTask={addTask}
+                onUpdateTask={updateTask}
+                onDeleteTask={deleteTask}
+                onOpenTaskModal={openTaskModal}
+                isEditing={editingList === list.id}
+                onEditStart={() => setEditingList(list.id)}
+                onEditEnd={() => setEditingList(null)}
+              />
+            ))}
+            <AddListButton onAddList={addList} />
+          </div>
+        </DndContext>
+      </div>
+
+      {showTaskModal && selectedTask && (
+        <TaskModal
+          task={selectedTask}
+          onClose={closeTaskModal}
+          onUpdateTask={(updatedTask) => {
+            updateTask(selectedTask.listId, selectedTask.id, updatedTask)
+            closeTaskModal()
+          }}
+          onDeleteTask={() => {
+            deleteTask(selectedTask.listId, selectedTask.id)
+            closeTaskModal()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+export default Board 
