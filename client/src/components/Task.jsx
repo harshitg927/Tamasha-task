@@ -9,16 +9,33 @@ const Task = ({ task, onUpdateTask, onDeleteTask, onOpenModal }) => {
     transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
   } : undefined
 
+  const handleDeleteClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    e.stopPropagation()
+    console.log('Delete button clicked, stopping propagation')
+    onDeleteTask()
+  }
+
+  const handleCardClick = (e) => {
+    // Only open modal if the click is not on the delete button
+    if (!e.target.closest('button')) {
+      onOpenModal()
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      {...listeners}
-      {...attributes}
-      className="card cursor-move hover:shadow-md transition-shadow duration-200"
-      onClick={onOpenModal}
+      className="card hover:shadow-md transition-shadow duration-200 relative"
     >
-      <div className="flex justify-between items-start">
+      <div 
+        {...listeners}
+        {...attributes}
+        onClick={handleCardClick}
+        className="flex justify-between items-start pr-8 cursor-move"
+      >
         <div className="flex-1">
           <h4 className="font-medium text-gray-900 mb-2">{task.title}</h4>
           {task.description && (
@@ -27,12 +44,13 @@ const Task = ({ task, onUpdateTask, onDeleteTask, onOpenModal }) => {
             </p>
           )}
         </div>
+      </div>
+      <div className="absolute top-2 right-2 z-20">
         <button
-          onClick={(e) => {
-            e.stopPropagation()
-            onDeleteTask()
-          }}
-          className="text-gray-400 hover:text-red-600 ml-2 flex-shrink-0"
+          onClick={handleDeleteClick}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          className="text-gray-400 hover:text-red-600"
           title="Delete task"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
