@@ -43,9 +43,9 @@ const Task = ({ task, onUpdateTask, onDeleteTask, onOpenModal }) => {
         className="flex justify-between items-start pr-16 cursor-move"
       >
         <div className="flex-1">
-          <h4 className="font-medium text-gray-900 mb-2">{task.title}</h4>
+          <h4 className="font-medium text-gray-900 dark:text-white mb-2">{task.title}</h4>
           {task.description && (
-            <p className="text-sm text-gray-600 line-clamp-2">
+            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
               {task.description}
             </p>
           )}
@@ -56,7 +56,7 @@ const Task = ({ task, onUpdateTask, onDeleteTask, onOpenModal }) => {
           onClick={handleEditClick}
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
-          className="text-gray-400 hover:text-blue-600"
+          className="text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400"
           title="Edit task"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,7 +67,7 @@ const Task = ({ task, onUpdateTask, onDeleteTask, onOpenModal }) => {
           onClick={handleDeleteClick}
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
-          className="text-gray-400 hover:text-red-600"
+          className="text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400"
           title="Delete task"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

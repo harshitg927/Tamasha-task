@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { ThemeProvider } from './contexts/ThemeContext'
 import Dashboard from './components/Dashboard'
 import Board from './components/Board'
 import './App.css'
@@ -64,6 +65,17 @@ function App() {
     setBoards([...boards, newBoard])
   }
 
+  const importBoards = (importedBoards) => {
+    setBoards(importedBoards)
+    if (currentBoard) {
+      setCurrentBoard(null)
+    }
+  }
+
+  const reorderBoards = (newBoards) => {
+    setBoards(newBoards)
+  }
+
   const deleteBoard = (boardId) => {
     setBoards(boards.filter(board => board.id !== boardId))
     if (currentBoard && currentBoard.id === boardId) {
@@ -89,22 +101,26 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {currentBoard ? (
-        <Board 
-          board={currentBoard}
-          onUpdateBoard={updateBoard}
-          onGoBack={goBackToDashboard}
-        />
-      ) : (
-        <Dashboard 
-          boards={boards}
-          onCreateBoard={createBoard}
-          onDeleteBoard={deleteBoard}
-          onOpenBoard={openBoard}
-        />
-      )}
-    </div>
+    <ThemeProvider>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+        {currentBoard ? (
+          <Board 
+            board={currentBoard}
+            onUpdateBoard={updateBoard}
+            onGoBack={goBackToDashboard}
+          />
+        ) : (
+          <Dashboard 
+            boards={boards}
+            onCreateBoard={createBoard}
+            onDeleteBoard={deleteBoard}
+            onOpenBoard={openBoard}
+            onImportBoards={importBoards}
+            onReorderBoards={reorderBoards}
+          />
+        )}
+      </div>
+    </ThemeProvider>
   )
 }
 

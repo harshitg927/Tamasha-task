@@ -1,14 +1,37 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { DndContext, closestCorners } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
 import List from './List'
 import AddListButton from './AddListButton'
 import TaskModal from './TaskModal'
+import SearchBar from './SearchBar'
 
 const Board = ({ board, onUpdateBoard, onGoBack }) => {
   const [showTaskModal, setShowTaskModal] = useState(false)
   const [selectedTask, setSelectedTask] = useState(null)
   const [editingList, setEditingList] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
+
+  // Filter tasks based on search term
+  const filteredBoard = useMemo(() => {
+    if (!searchTerm.trim()) {
+      return board
+    }
+
+    const searchLower = searchTerm.toLowerCase()
+    const filteredLists = board.lists.map(list => ({
+      ...list,
+      tasks: list.tasks.filter(task =>
+        task.title.toLowerCase().includes(searchLower) ||
+        (task.description && task.description.toLowerCase().includes(searchLower))
+      )
+    }))
+
+    return {
+      ...board,
+      lists: filteredLists
+    }
+  }, [board, searchTerm])
 
   const addList = (name) => {
     const newList = {
@@ -159,21 +182,24 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-gray-200">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <button
                 onClick={onGoBack}
-                className="text-gray-600 hover:text-gray-900"
+                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
-              <h1 className="text-2xl font-bold text-gray-900">{board.name}</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{board.name}</h1>
+            </div>
+            <div className="w-64">
+              <SearchBar onSearch={setSearchTerm} />
             </div>
           </div>
         </div>
@@ -183,7 +209,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
       <div className="container mx-auto px-4 py-6">
         <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
           <div className="flex space-x-4 overflow-x-auto pb-4">
-            {board.lists.map(list => (
+            {filteredBoard.lists.map(list => (
               <List
                 key={list.id}
                 list={list}

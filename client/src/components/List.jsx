@@ -68,18 +68,18 @@ const List = ({
             onChange={(e) => setEditingName(e.target.value)}
             onBlur={handleUpdateListName}
             onKeyDown={handleKeyPress}
-            className="flex-1 px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             autoFocus
           />
         ) : (
           <div className="flex items-center flex-1">
             <h3 
-              className="text-lg font-semibold text-gray-900 cursor-pointer hover:bg-gray-200 px-2 py-1 rounded"
+              className="text-lg font-semibold text-gray-900 dark:text-white cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 px-2 py-1 rounded"
               onClick={onEditStart}
             >
               {list.name}
             </h3>
-            <span className="ml-2 text-sm text-gray-500">
+            <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
               {list.tasks.length}
             </span>
           </div>
@@ -87,7 +87,7 @@ const List = ({
         
         <button
           onClick={() => onDeleteList(list.id)}
-          className="text-gray-400 hover:text-red-600 ml-2"
+          className="text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 ml-2"
           title="Delete list"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,14 +117,14 @@ const List = ({
             placeholder="Task title..."
             value={newTaskTitle}
             onChange={(e) => setNewTaskTitle(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
             autoFocus
           />
           <textarea
             placeholder="Task description (optional)..."
             value={newTaskDescription}
             onChange={(e) => setNewTaskDescription(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3 resize-none"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3 resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
             rows="2"
           />
           <div className="flex space-x-2">
