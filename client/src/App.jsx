@@ -10,62 +10,46 @@ function App() {
 
   // Load data from localStorage on component mount
   useEffect(() => {
-    const savedBoards = localStorage.getItem('taskManagerBoards')
-    if (savedBoards) {
-      setBoards(JSON.parse(savedBoards))
-    } else {
-      // Initialize with default data
-      const defaultBoards = [
-        {
-          id: '1',
-          name: 'My First Board',
-          lists: [
-            {
-              id: '1',
-              name: 'To Do',
-              tasks: [
-                { id: '1', title: 'Welcome to Task Manager!', description: 'This is your first task. You can edit, delete, or move it between lists.' }
-              ]
-            },
-            {
-              id: '2',
-              name: 'In Progress',
-              tasks: []
-            },
-            {
-              id: '3',
-              name: 'Done',
-              tasks: []
-            }
-          ]
-        }
-      ]
-      setBoards(defaultBoards)
-      localStorage.setItem('taskManagerBoards', JSON.stringify(defaultBoards))
+    try {
+      const savedBoards = localStorage.getItem('taskManagerBoards')
+      if (savedBoards) {
+        const parsedBoards = JSON.parse(savedBoards)
+        setBoards(parsedBoards)
+      }
+    } catch (error) {
+      console.error('Error loading boards from localStorage:', error)
+      // If there's an error, start with empty boards
+      setBoards([])
     }
   }, [])
 
   // Save boards to localStorage whenever boards change
   useEffect(() => {
-    if (boards.length > 0) {
+    try {
       localStorage.setItem('taskManagerBoards', JSON.stringify(boards))
+      console.log('✅ Boards saved to localStorage:', boards.length, 'boards')
+      console.log('📋 Board names:', boards.map(b => b.name))
+    } catch (error) {
+      console.error('❌ Error saving boards to localStorage:', error)
     }
   }, [boards])
 
   const createBoard = (name) => {
+    console.log('🆕 Creating new board:', name)
     const newBoard = {
       id: Date.now().toString(),
       name,
       lists: [
-        { id: '1', name: 'To Do', tasks: [] },
-        { id: '2', name: 'In Progress', tasks: [] },
-        { id: '3', name: 'Done', tasks: [] }
+        { id: Date.now().toString() + '-1', name: 'To Do', tasks: [] },
+        { id: Date.now().toString() + '-2', name: 'In Progress', tasks: [] },
+        { id: Date.now().toString() + '-3', name: 'Done', tasks: [] }
       ]
     }
-    setBoards([...boards, newBoard])
+    setBoards(prevBoards => [...prevBoards, newBoard])
   }
 
   const importBoards = (importedBoards) => {
+    console.log('📥 Importing boards:', importedBoards.length, 'boards')
     setBoards(importedBoards)
     if (currentBoard) {
       setCurrentBoard(null)
@@ -73,18 +57,21 @@ function App() {
   }
 
   const reorderBoards = (newBoards) => {
+    console.log('🔄 Reordering boards:', newBoards.map(b => b.name))
     setBoards(newBoards)
   }
 
   const deleteBoard = (boardId) => {
-    setBoards(boards.filter(board => board.id !== boardId))
+    console.log('🗑️ Deleting board:', boardId)
+    setBoards(prevBoards => prevBoards.filter(board => board.id !== boardId))
     if (currentBoard && currentBoard.id === boardId) {
       setCurrentBoard(null)
     }
   }
 
   const updateBoard = (boardId, updatedBoard) => {
-    setBoards(boards.map(board => 
+    console.log('✏️ Updating board:', boardId, 'New name:', updatedBoard.name)
+    setBoards(prevBoards => prevBoards.map(board => 
       board.id === boardId ? updatedBoard : board
     ))
     if (currentBoard && currentBoard.id === boardId) {

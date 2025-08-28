@@ -5,6 +5,7 @@ import List from './List'
 import AddListButton from './AddListButton'
 import TaskModal from './TaskModal'
 import SearchBar from './SearchBar'
+import { ArrowLeft } from 'lucide-react'
 
 const Board = ({ board, onUpdateBoard, onGoBack }) => {
   const [showTaskModal, setShowTaskModal] = useState(false)
@@ -34,6 +35,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }, [board, searchTerm])
 
   const addList = (name) => {
+    console.log('📝 Adding new list:', name, 'to board:', board.name)
     const newList = {
       id: Date.now().toString(),
       name,
@@ -47,6 +49,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   const updateList = (listId, updatedList) => {
+    console.log('✏️ Updating list:', listId, 'New name:', updatedList.name)
     const updatedLists = board.lists.map(list =>
       list.id === listId ? updatedList : list
     )
@@ -58,6 +61,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   const deleteList = (listId) => {
+    console.log('🗑️ Deleting list:', listId, 'from board:', board.name)
     const updatedLists = board.lists.filter(list => list.id !== listId)
     const updatedBoard = {
       ...board,
@@ -67,6 +71,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   const addTask = (listId, task) => {
+    console.log('➕ Adding new task:', task.title, 'to list:', listId)
     const updatedLists = board.lists.map(list =>
       list.id === listId
         ? { ...list, tasks: [...list.tasks, task] }
@@ -80,6 +85,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   const updateTask = (listId, taskId, updatedTask) => {
+    console.log('✏️ Updating task:', taskId, 'New title:', updatedTask.title)
     const updatedLists = board.lists.map(list =>
       list.id === listId
         ? {
@@ -98,6 +104,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
   }
 
   const deleteTask = (listId, taskId) => {
+    console.log('🗑️ Deleting task:', taskId, 'from list:', listId)
     const updatedLists = board.lists.map(list =>
       list.id === listId
         ? { ...list, tasks: list.tasks.filter(task => task.id !== taskId) }
@@ -149,6 +156,8 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
     }
 
     if (sourceListId && destinationListId && sourceTask) {
+      console.log('🔄 Moving task:', sourceTask.title, 'from list:', sourceListId, 'to list:', destinationListId)
+      
       // Remove task from source list
       const updatedLists = board.lists.map(list =>
         list.id === sourceListId
@@ -192,9 +201,7 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
                 onClick={onGoBack}
                 className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <ArrowLeft className="w-6 h-6" />
               </button>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{board.name}</h1>
             </div>
