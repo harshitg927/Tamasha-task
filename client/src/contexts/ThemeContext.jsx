@@ -18,17 +18,30 @@ export const ThemeProvider = ({ children }) => {
     const savedTheme = localStorage.getItem('theme')
     console.log('Saved theme from localStorage:', savedTheme)
     
-    // theme=true means light mode, theme=false means dark mode
-    if (savedTheme === 'true') {
+    // Check system preference if no saved theme
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    
+    if (savedTheme === 'dark') {
+      // Dark mode
+      setIsDark(true)
+      document.documentElement.classList.add('dark')
+      console.log('✅ Set to DARK mode (from localStorage)')
+    } else if (savedTheme === 'light') {
       // Light mode
       setIsDark(false)
       document.documentElement.classList.remove('dark')
-      console.log('✅ Set to LIGHT mode')
+      console.log('✅ Set to LIGHT mode (from localStorage)')
     } else {
-      // Dark mode (default or false)
-      setIsDark(true)
-      document.documentElement.classList.add('dark')
-      console.log('✅ Set to DARK mode')
+      // Use system preference as default
+      if (prefersDark) {
+        setIsDark(true)
+        document.documentElement.classList.add('dark')
+        console.log('✅ Set to DARK mode (system preference)')
+      } else {
+        setIsDark(false)
+        document.documentElement.classList.remove('dark')
+        console.log('✅ Set to LIGHT mode (system preference)')
+      }
     }
   }, [])
 
@@ -39,12 +52,12 @@ export const ThemeProvider = ({ children }) => {
     if (newIsDark) {
       // Switching to dark mode
       document.documentElement.classList.add('dark')
-      localStorage.setItem('theme', 'false')
+      localStorage.setItem('theme', 'dark')
       console.log('✅ Switched to DARK mode')
     } else {
       // Switching to light mode
       document.documentElement.classList.remove('dark')
-      localStorage.setItem('theme', 'true')
+      localStorage.setItem('theme', 'light')
       console.log('✅ Switched to LIGHT mode')
     }
   }
