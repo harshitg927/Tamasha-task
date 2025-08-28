@@ -2,37 +2,56 @@ import { useState, useEffect } from 'react'
 import { ThemeProvider } from './contexts/ThemeContext'
 import Dashboard from './components/Dashboard'
 import Board from './components/Board'
+import { loadBoardsFromStorage, saveBoardsToStorage, debugStorage } from './utils/localStorage'
 import './App.css'
 
 function App() {
   const [boards, setBoards] = useState([])
   const [currentBoard, setCurrentBoard] = useState(null)
+  const [isInitialized, setIsInitialized] = useState(false)
 
   // Load data from localStorage on component mount
   useEffect(() => {
-    try {
-      const savedBoards = localStorage.getItem('taskManagerBoards')
-      if (savedBoards) {
-        const parsedBoards = JSON.parse(savedBoards)
-        setBoards(parsedBoards)
+    console.log('🚀 App component mounting, loading from localStorage...')
+    debugStorage()
+    
+    const savedBoards = loadBoardsFromStorage()
+    setBoards(savedBoards)
+    setIsInitialized(true)
+    
+    // Add event listener for storage changes (in case localStorage is cleared externally)
+    const handleStorageChange = (e) => {
+      if (e.key === 'taskManagerBoards' && e.newValue === null) {
+        console.log('⚠️ localStorage was cleared externally, resetting boards')
+        setBoards([])
       }
-    } catch (error) {
-      console.error('Error loading boards from localStorage:', error)
-      // If there's an error, start with empty boards
-      setBoards([])
+    }
+    
+    window.addEventListener('storage', handleStorageChange)
+    
+    // Add beforeunload event listener to ensure data is saved
+    const handleBeforeUnload = () => {
+      console.log('🔄 Page unloading, ensuring data is saved...')
+      // Get the current boards from localStorage to ensure we save the latest state
+      const currentBoards = loadBoardsFromStorage()
+      saveBoardsToStorage(currentBoards)
+    }
+    
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+      window.removeEventListener('beforeunload', handleBeforeUnload)
     }
   }, [])
 
   // Save boards to localStorage whenever boards change
   useEffect(() => {
-    try {
-      localStorage.setItem('taskManagerBoards', JSON.stringify(boards))
-      console.log('✅ Boards saved to localStorage:', boards.length, 'boards')
-      console.log('📋 Board names:', boards.map(b => b.name))
-    } catch (error) {
-      console.error('❌ Error saving boards to localStorage:', error)
-    }
-  }, [boards])
+    // Skip saving on initial load to prevent overwriting
+    if (!isInitialized || boards.length === 0) return
+    
+    saveBoardsToStorage(boards)
+  }, [boards, isInitialized])
 
   const createBoard = (name) => {
     console.log('🆕 Creating new board:', name)
@@ -45,12 +64,26 @@ function App() {
         { id: Date.now().toString() + '-3', name: 'Done', tasks: [] }
       ]
     }
-    setBoards(prevBoards => [...prevBoards, newBoard])
+    
+    setBoards(prevBoards => {
+      const updatedBoards = [...prevBoards, newBoard]
+      console.log('📝 Updated boards state:', updatedBoards.length, 'boards')
+      return updatedBoards
+    })
+    
+    // Also save immediately to localStorage to ensure persistence
+    const currentBoards = loadBoardsFromStorage()
+    const updatedBoards = [...currentBoards, newBoard]
+    saveBoardsToStorage(updatedBoards)
   }
 
   const importBoards = (importedBoards) => {
     console.log('📥 Importing boards:', importedBoards.length, 'boards')
     setBoards(importedBoards)
+    
+    // Also save immediately to localStorage to ensure persistence
+    saveBoardsToStorage(importedBoards)
+    
     if (currentBoard) {
       setCurrentBoard(null)
     }
@@ -59,24 +92,49 @@ function App() {
   const reorderBoards = (newBoards) => {
     console.log('🔄 Reordering boards:', newBoards.map(b => b.name))
     setBoards(newBoards)
+    
+    // Also save immediately to localStorage to ensure persistence
+    saveBoardsToStorage(newBoards)
   }
 
   const deleteBoard = (boardId) => {
     console.log('🗑️ Deleting board:', boardId)
-    setBoards(prevBoards => prevBoards.filter(board => board.id !== boardId))
+    setBoards(prevBoards => {
+      const updatedBoards = prevBoards.filter(board => board.id !== boardId)
+      console.log('📝 Updated boards state after deletion:', updatedBoards.length, 'boards')
+      return updatedBoards
+    })
+    
     if (currentBoard && currentBoard.id === boardId) {
       setCurrentBoard(null)
     }
+    
+    // Also save immediately to localStorage to ensure persistence
+    const currentBoards = loadBoardsFromStorage()
+    const updatedBoards = currentBoards.filter(board => board.id !== boardId)
+    saveBoardsToStorage(updatedBoards)
   }
 
   const updateBoard = (boardId, updatedBoard) => {
     console.log('✏️ Updating board:', boardId, 'New name:', updatedBoard.name)
-    setBoards(prevBoards => prevBoards.map(board => 
-      board.id === boardId ? updatedBoard : board
-    ))
+    setBoards(prevBoards => {
+      const updatedBoards = prevBoards.map(board => 
+        board.id === boardId ? updatedBoard : board
+      )
+      console.log('📝 Updated boards state after board update:', updatedBoards.length, 'boards')
+      return updatedBoards
+    })
+    
     if (currentBoard && currentBoard.id === boardId) {
       setCurrentBoard(updatedBoard)
     }
+    
+    // Also save immediately to localStorage to ensure persistence
+    const currentBoards = loadBoardsFromStorage()
+    const updatedBoards = currentBoards.map(board => 
+      board.id === boardId ? updatedBoard : board
+    )
+    saveBoardsToStorage(updatedBoards)
   }
 
   const openBoard = (board) => {
@@ -85,6 +143,20 @@ function App() {
 
   const goBackToDashboard = () => {
     setCurrentBoard(null)
+  }
+
+  // Show loading state while initializing
+  if (!isInitialized) {
+    return (
+      <ThemeProvider>
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p className="text-gray-600 dark:text-gray-400">Loading your boards...</p>
+          </div>
+        </div>
+      </ThemeProvider>
+    )
   }
 
   return (
