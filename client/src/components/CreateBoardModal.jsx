@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const CreateBoardModal = ({ onClose, onCreateBoard }) => {
   const [boardName, setBoardName] = useState('')
@@ -10,6 +11,26 @@ const CreateBoardModal = ({ onClose, onCreateBoard }) => {
       onCreateBoard(boardName.trim())
       setBoardName('')
       onClose()
+      
+      // Show success toast
+      toast.success(`Board "${boardName.trim()}" created successfully!`, {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
+    } else {
+      // Show error toast for empty board name
+      toast.error('Please enter a board name', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
     }
   }
 

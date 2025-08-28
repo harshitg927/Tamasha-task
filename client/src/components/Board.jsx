@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { DndContext, closestCorners } from '@dnd-kit/core'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
+import { toast } from 'react-toastify'
 import List from './List'
 import AddListButton from './AddListButton'
 import TaskModal from './TaskModal'
@@ -46,6 +47,16 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
       lists: [...board.lists, newList]
     }
     onUpdateBoard(board.id, updatedBoard)
+    
+    // Show success toast
+    toast.success(`List "${name}" added successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const updateList = (listId, updatedList) => {
@@ -62,12 +73,27 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
 
   const deleteList = (listId) => {
     console.log('🗑️ Deleting list:', listId, 'from board:', board.name)
+    
+    // Get list name before deletion for toast message
+    const listToDelete = board.lists.find(list => list.id === listId)
+    const listName = listToDelete ? listToDelete.name : 'List'
+    
     const updatedLists = board.lists.filter(list => list.id !== listId)
     const updatedBoard = {
       ...board,
       lists: updatedLists
     }
     onUpdateBoard(board.id, updatedBoard)
+    
+    // Show success toast
+    toast.success(`List "${listName}" deleted successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const addTask = (listId, task) => {
@@ -82,6 +108,16 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
       lists: updatedLists
     }
     onUpdateBoard(board.id, updatedBoard)
+    
+    // Show success toast
+    toast.success(`Task "${task.title}" added successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const updateTask = (listId, taskId, updatedTask) => {
@@ -105,6 +141,12 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
 
   const deleteTask = (listId, taskId) => {
     console.log('🗑️ Deleting task:', taskId, 'from list:', listId)
+    
+    // Get task title before deletion for toast message
+    const list = board.lists.find(list => list.id === listId)
+    const taskToDelete = list ? list.tasks.find(task => task.id === taskId) : null
+    const taskTitle = taskToDelete ? taskToDelete.title : 'Task'
+    
     const updatedLists = board.lists.map(list =>
       list.id === listId
         ? { ...list, tasks: list.tasks.filter(task => task.id !== taskId) }
@@ -115,6 +157,16 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
       lists: updatedLists
     }
     onUpdateBoard(board.id, updatedBoard)
+    
+    // Show success toast
+    toast.success(`Task "${taskTitle}" deleted successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const handleDragEnd = (event) => {
@@ -177,6 +229,8 @@ const Board = ({ board, onUpdateBoard, onGoBack }) => {
         lists: finalLists
       }
       onUpdateBoard(board.id, updatedBoard)
+      
+      // No toast for task movement - this is just reordering, not addition/deletion
     }
   }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Download, Upload } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const ExportImport = ({ boards, onImportBoards }) => {
   const [showImportModal, setShowImportModal] = useState(false)
@@ -22,6 +23,8 @@ const ExportImport = ({ boards, onImportBoards }) => {
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
+    
+    // No toast for export - this is just downloading data, not adding/deleting
   }
 
   const handleImport = () => {
@@ -55,8 +58,28 @@ const ExportImport = ({ boards, onImportBoards }) => {
       setShowImportModal(false)
       setImportData('')
       setImportError('')
+      
+      // Import is adding data, so keep the success toast
+      toast.success(`${parsed.boards.length} board${parsed.boards.length !== 1 ? 's' : ''} imported successfully!`, {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
     } catch (error) {
       setImportError(error.message)
+      
+      // Show error toast
+      toast.error(`Import failed: ${error.message}`, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
     }
   }
 
@@ -67,6 +90,18 @@ const ExportImport = ({ boards, onImportBoards }) => {
       reader.onload = (e) => {
         setImportData(e.target.result)
         setImportError('')
+        
+        // No toast for file upload - this is just preparation, not data addition
+      }
+      reader.onerror = () => {
+        toast.error('Failed to read file. Please try again.', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        })
       }
       reader.readAsText(file)
     }

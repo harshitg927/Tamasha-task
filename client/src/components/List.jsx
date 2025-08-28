@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
+import { toast } from 'react-toastify'
 import Task from './Task'
 import AddTaskButton from './AddTaskButton'
 import { Trash2 } from 'lucide-react'
@@ -36,6 +37,26 @@ const List = ({
       setNewTaskTitle('')
       setNewTaskDescription('')
       setShowAddTask(false)
+      
+      // Show success toast
+      toast.success(`Task "${newTaskTitle.trim()}" added to "${list.name}"!`, {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
+    } else {
+      // Show error toast for empty task title
+      toast.error('Please enter a task title', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
     }
   }
 

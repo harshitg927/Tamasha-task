@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const AddListButton = ({ onAddList }) => {
   const [showForm, setShowForm] = useState(false)
@@ -11,6 +12,26 @@ const AddListButton = ({ onAddList }) => {
       onAddList(listName.trim())
       setListName('')
       setShowForm(false)
+      
+      // Show success toast
+      toast.success(`List "${listName.trim()}" added successfully!`, {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
+    } else {
+      // Show error toast for empty list name
+      toast.error('Please enter a list name', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      })
     }
   }
 

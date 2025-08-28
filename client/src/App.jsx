@@ -3,6 +3,8 @@ import { ThemeProvider } from './contexts/ThemeContext'
 import Dashboard from './components/Dashboard'
 import Board from './components/Board'
 import { loadBoardsFromStorage, saveBoardsToStorage, debugStorage } from './utils/localStorage'
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import './App.css'
 
 function App() {
@@ -19,11 +21,23 @@ function App() {
     setBoards(savedBoards)
     setIsInitialized(true)
     
+    // No welcome toast - this is just loading data, not user action
+    
     // Add event listener for storage changes (in case localStorage is cleared externally)
     const handleStorageChange = (e) => {
       if (e.key === 'taskManagerBoards' && e.newValue === null) {
         console.log('⚠️ localStorage was cleared externally, resetting boards')
         setBoards([])
+        
+        // Show warning toast
+        toast.warning('Your data was cleared externally. All boards have been reset.', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+        })
       }
     }
     
@@ -75,6 +89,16 @@ function App() {
     const currentBoards = loadBoardsFromStorage()
     const updatedBoards = [...currentBoards, newBoard]
     saveBoardsToStorage(updatedBoards)
+    
+    // Show success toast
+    toast.success(`Board "${name}" created successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const importBoards = (importedBoards) => {
@@ -87,6 +111,16 @@ function App() {
     if (currentBoard) {
       setCurrentBoard(null)
     }
+    
+    // Show success toast
+    toast.success(`${importedBoards.length} board${importedBoards.length !== 1 ? 's' : ''} imported successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const reorderBoards = (newBoards) => {
@@ -99,6 +133,11 @@ function App() {
 
   const deleteBoard = (boardId) => {
     console.log('🗑️ Deleting board:', boardId)
+    
+    // Get board name before deletion for toast message
+    const boardToDelete = boards.find(board => board.id === boardId)
+    const boardName = boardToDelete ? boardToDelete.name : 'Board'
+    
     setBoards(prevBoards => {
       const updatedBoards = prevBoards.filter(board => board.id !== boardId)
       console.log('📝 Updated boards state after deletion:', updatedBoards.length, 'boards')
@@ -113,6 +152,16 @@ function App() {
     const currentBoards = loadBoardsFromStorage()
     const updatedBoards = currentBoards.filter(board => board.id !== boardId)
     saveBoardsToStorage(updatedBoards)
+    
+    // Show success toast
+    toast.success(`Board "${boardName}" deleted successfully!`, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
   }
 
   const updateBoard = (boardId, updatedBoard) => {
@@ -178,6 +227,26 @@ function App() {
             onReorderBoards={reorderBoards}
           />
         )}
+        
+        {/* Toast Container */}
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          toastStyle={{
+            backgroundColor: 'white',
+            color: '#374151',
+            borderRadius: '8px',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+          }}
+        />
       </div>
     </ThemeProvider>
   )

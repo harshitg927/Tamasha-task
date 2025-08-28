@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const TaskModal = ({ task, onClose, onUpdateTask, onDeleteTask }) => {
   const [title, setTitle] = useState(task.title)
@@ -17,6 +18,16 @@ const TaskModal = ({ task, onClose, onUpdateTask, onDeleteTask }) => {
         ...task,
         title: title.trim(),
         description: description.trim()
+      })
+    } else {
+      // Show error toast for empty title
+      toast.error('Please enter a task title', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
       })
     }
   }

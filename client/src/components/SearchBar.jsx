@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Search, X } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 const SearchBar = ({ onSearch, placeholder = "Search tasks..." }) => {
   const [searchTerm, setSearchTerm] = useState('')

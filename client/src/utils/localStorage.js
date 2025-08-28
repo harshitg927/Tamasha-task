@@ -1,4 +1,5 @@
 // localStorage utility functions for safe data persistence
+import { toast } from 'react-toastify'
 
 const STORAGE_KEY = 'taskManagerBoards'
 
@@ -14,6 +15,14 @@ export const loadBoardsFromStorage = () => {
     return []
   } catch (error) {
     console.error('❌ Error loading boards from localStorage:', error)
+    toast.error('Failed to load data from localStorage. Starting with empty boards.', {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
     return []
   }
 }
@@ -25,6 +34,14 @@ export const saveBoardsToStorage = (boards) => {
     return true
   } catch (error) {
     console.error('❌ Error saving boards to localStorage:', error)
+    toast.error('Failed to save data to localStorage. Your changes may not persist.', {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    })
     return false
   }
 }
